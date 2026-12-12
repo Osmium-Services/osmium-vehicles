@@ -273,10 +273,12 @@ class VehiclesWriteMcp
         $changelog = new Changelog($call['dataSource'], 'changelog');
         $changelog->setGetUser(fn(): array => ['username' => $call['actor']]);
 
-        return fn(string $action, int $id, string $name) => $changelog->log(
-            description: $action . ': ' . $name,
-            recordType: self::RECORD_TYPE,
-            recordId: $id,
-        );
+        return function (string $action, int $id, string $name) use ($changelog): void {
+            $changelog->log(
+                description: $action . ': ' . $name,
+                recordType: self::RECORD_TYPE,
+                recordId: $id,
+            );
+        };
     }
 }

@@ -107,7 +107,7 @@ class VehicleController extends AdminController
         $this->data['admin']['models'] = $model->models();
         $this->data['admin']['statuses'] = VehiclePresenter::STATUSES;
         $this->data['admin']['urlPrefix'] = $prefix;
-        $this->data['admin']['maxUploadSize'] = \Osmium\Modules\Admin\Services\OsmiumAdmin::getMaxUploadSize()['formatted'] ?? '';
+        $this->data['admin']['maxUploadSize'] = \Osmium\Modules\Admin\Services\OsmiumAdmin::getMaxUploadSize()['formatted'];
         $this->data['admin']['showSavedMessage'] = $this->consumeSavedFlag();
     }
 
@@ -417,7 +417,7 @@ class VehicleController extends AdminController
     }
 
     /** The listing page, created the first time a vehicle is saved so vehicles have breadcrumbs to lead back to */
-    private function listingPageId(): ?int
+    private function listingPageId(): int
     {
         $settings = VehicleSettings::get();
         $vehicles = new Vehicle($this->osmium->dataSource);
