@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Osmium\Services\Vehicles\Controllers;
 
+use Osmium\Core\Config;
+use Osmium\Core\Library\OsmiumPDO;
 use Osmium\Modules\Admin\Core\AdminController;
 use Osmium\Modules\Admin\Services\AdminPages;
 use Osmium\Services\Vehicles\Models\Vehicle;
@@ -34,7 +36,7 @@ class VehicleController extends AdminController
 
     public function index(): void
     {
-        $model = new Vehicle($this->osmium->dataSource);
+        $model = new Vehicle($this->database());
 
         $this->data['admin']['isAdmin'] = $this->isAdmin();
         $this->data['admin']['vehicles'] = \array_map($this->formatVehicle(...), $model->listAll());
@@ -49,13 +51,13 @@ class VehicleController extends AdminController
     public function add(): void
     {
         $this->osmium->clearStashedQuerystring();
-        $this->prepareFormData(model: new Vehicle($this->osmium->dataSource), id: 0, row: null);
+        $this->prepareFormData(model: new Vehicle($this->database()), id: 0, row: null);
         $this->setView('vehicles/add.phtml');
     }
 
     public function edit(): void
     {
-        $model = new Vehicle($this->osmium->dataSource);
+        $model = new Vehicle($this->database());
 
         $id = $this->editedVehicleId();
         $row = $id ? $model->getById($id) : null;
@@ -104,7 +106,7 @@ class VehicleController extends AdminController
             'slug' => isset($row['url']) ? \substr($row['url'], \strlen($prefix)) : '',
             'metaDescription' => $row['meta_description'] ?? '',
         ];
-        $this->data['admin']['photos'] = $id ? $this->photoRows((new VehicleImage($this->osmium->dataSource))->listFor($id), $row) : [];
+        $this->data['admin']['photos'] = $id ? $this->photoRows((new VehicleImage($this->database()))->listFor($id), $row) : [];
         $this->data['admin']['photoList'] = require __DIR__ . '/../lists/vehicle-photos.php';
         $this->data['admin']['makes'] = $model->makes();
         $this->data['admin']['models'] = $model->models();
@@ -194,7 +196,7 @@ class VehicleController extends AdminController
         $slug = VehicleSettings::cleanSlug((string) ($input['slug'] ?? '') ?: ($fields['make'] . ' ' . $fields['model'] . ' ' . ($fields['year'] ?? '')));
         if ($slug === '') throw new \InvalidArgumentException('Address is required');
 
-        $model = new Vehicle($this->osmium->dataSource);
+        $model = new Vehicle($this->database());
         $existing = $id === 0 ? null : $model->getById($id);
         if ($id !== 0 && !$existing) throw new \InvalidArgumentException('Vehicle not found');
 
@@ -330,11 +332,11 @@ class VehicleController extends AdminController
     {
         if (!$this->isAdmin()) throw new \RuntimeException('Permission denied');
 
-        $model = new Vehicle($this->osmium->dataSource);
+        $model = new Vehicle($this->database());
         $vehicle = $model->getDeletedById($id);
         if (!$vehicle) throw new \InvalidArgumentException('Deleted vehicle not found');
 
-        $images = new VehicleImage($this->osmium->dataSource);
+        $images = new VehicleImage($this->database());
         $files = new VehicleFiles();
         foreach ($images->listFor($id) as $image) {
             $files->remove((string) $image['path'], $_SERVER['DOCUMENT_ROOT']);
@@ -354,11 +356,11 @@ class VehicleController extends AdminController
      */
     private function uploadImage(int $vehicleId, array $file): array
     {
-        if (!(new Vehicle($this->osmium->dataSource))->getById($vehicleId)) throw new \InvalidArgumentException('Save the vehicle before adding photos');
+        if (!(new Vehicle($this->database()))->getById($vehicleId)) throw new \InvalidArgumentException('Save the vehicle before adding photos');
 
         $maxUpload = \Osmium\Modules\Admin\Services\OsmiumAdmin::getMaxUploadSize();
         $path = (new VehicleFiles())->store(vehicleId: $vehicleId, file: $file, maxBytes: $maxUpload['bytes'], documentRoot: $_SERVER['DOCUMENT_ROOT']);
-        $imageId = (new VehicleImage($this->osmium->dataSource))->add($vehicleId, $path);
+        $imageId = (new VehicleImage($this->database()))->add($vehicleId, $path);
 
         return ['success' => true, 'image' => ['id' => $imageId, 'path' => $path]];
     }
@@ -370,7 +372,7 @@ class VehicleController extends AdminController
      */
     private function deletePhoto(int $id): array
     {
-        $images = new VehicleImage($this->osmium->dataSource);
+        $images = new VehicleImage($this->database());
         $image = $images->getById($id);
         if (!$image) throw new \InvalidArgumentException('Photo not found');
 
@@ -387,7 +389,7 @@ class VehicleController extends AdminController
      */
     private function rotatePhoto(int $id, int $degrees): array
     {
-        $images = new VehicleImage($this->osmium->dataSource);
+        $images = new VehicleImage($this->database());
         $image = $images->getById($id);
         if (!$image) throw new \InvalidArgumentException('Photo not found');
 
@@ -402,7 +404,7 @@ class VehicleController extends AdminController
      */
     private function reorderImages(int $vehicleId, array $order): array
     {
-        (new VehicleImage($this->osmium->dataSource))->reorder($vehicleId, \array_map('intval', $order));
+        (new VehicleImage($this->database()))->reorder($vehicleId, \array_map('intval', $order));
 
         return ['success' => true];
     }
@@ -412,7 +414,7 @@ class VehicleController extends AdminController
      */
     private function movePhoto(int $id, int $afterId, int $beforeId): array
     {
-        $images = new VehicleImage($this->osmium->dataSource);
+        $images = new VehicleImage($this->database());
         $image = $images->getById($id);
         if (!$image) throw new \InvalidArgumentException('Photo not found');
 
@@ -428,7 +430,7 @@ class VehicleController extends AdminController
      */
     private function moveVehicle(int $id, int $afterId, int $beforeId): array
     {
-        $model = new Vehicle($this->osmium->dataSource);
+        $model = new Vehicle($this->database());
         $ids = \array_map('intval', \array_column($model->listAll(), 'id'));
         $model->reorder(VehicleOrder::place($ids, $id, $afterId, $beforeId));
 
@@ -444,9 +446,9 @@ class VehicleController extends AdminController
      */
     private function linkTargets(): array
     {
-        $trailingSlash = $this->osmium->config->site->urlTrailingSlash ?? false;
+        $trailingSlash = $this->config()->site->urlTrailingSlash ?? false;
         $targets = [];
-        foreach ((new Vehicle($this->osmium->dataSource))->linkTargets() as $page) {
+        foreach ((new Vehicle($this->database()))->linkTargets() as $page) {
             $isHome = \in_array($page['url'], ['', '/'], true);
             $targets[] = [
                 'title' => (string) ($page['title'] ?: $page['url']),
@@ -461,7 +463,7 @@ class VehicleController extends AdminController
     private function listingPageId(): int
     {
         $settings = VehicleSettings::get();
-        $vehicles = new Vehicle($this->osmium->dataSource);
+        $vehicles = new Vehicle($this->database());
         $existing = $vehicles->indexPageId($settings['listingSlug']);
         if ($existing !== null) return $existing;
 
@@ -484,13 +486,13 @@ class VehicleController extends AdminController
     {
         return new AdminPages(
             page: $this->admin->model->page,
-            urlTrailingSlash: $this->osmium->config->site->urlTrailingSlash ?? false,
+            urlTrailingSlash: $this->config()->site->urlTrailingSlash ?? false,
         );
     }
 
     private function bin(): VehicleBin
     {
-        return new VehicleBin(new Vehicle($this->osmium->dataSource), $this->pages(), $this->logChange(...));
+        return new VehicleBin(new Vehicle($this->database()), $this->pages(), $this->logChange(...));
     }
 
     /**
@@ -499,7 +501,7 @@ class VehicleController extends AdminController
      */
     private function formatVehicle(array $row): array
     {
-        $trailingSlash = $this->osmium->config->site->urlTrailingSlash ?? false;
+        $trailingSlash = $this->config()->site->urlTrailingSlash ?? false;
         $status = (string) ($row['status'] ?? '');
         $isPublished = (bool) $row['is_published'];
 
@@ -538,5 +540,23 @@ class VehicleController extends AdminController
             recordType: self::RECORD_TYPE,
             recordId: $id,
         );
+    }
+
+    private function database(): OsmiumPDO
+    {
+        $database = $this->osmium->dataSource;
+        $isMissing = $database === null;
+        if ($isMissing) throw new \LogicException('The database is not connected');
+
+        return $database;
+    }
+
+    private function config(): Config
+    {
+        $config = $this->osmium->config;
+        $isMissing = $config === null;
+        if ($isMissing) throw new \LogicException('The site config is not loaded');
+
+        return $config;
     }
 }

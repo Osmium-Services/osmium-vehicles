@@ -128,7 +128,7 @@ class VehiclesWriteMcp
         $status = self::requireStatus($arguments['status'] ?? null);
         $vehicles = new Vehicle($call['dataSource']);
         $vehicle = $vehicles->getById($id);
-        self::requireName($vehicle, $expectedName, $id);
+        $vehicle = self::requireName($vehicle, $expectedName, $id);
 
         $oldStatus = $vehicle['status'] === null ? null : (string) $vehicle['status'];
         if ($oldStatus === $status) throw new McpToolException("Vehicle {$id} already has the status {$status}.");
@@ -208,13 +208,16 @@ class VehiclesWriteMcp
      * one given, so a slip of the id cannot change the wrong vehicle.
      *
      * @param array<string, mixed>|null $vehicle
+     * @return array<string, mixed> The vehicle, once it is known to exist and match the name
      */
-    public static function requireName(?array $vehicle, string $expectedName, int $id): void
+    public static function requireName(?array $vehicle, string $expectedName, int $id): array
     {
         if ($vehicle === null) throw new McpToolException("No matching vehicle with id {$id}. Check vehicles_list.");
         if (VehiclesMcp::name($vehicle) !== $expectedName) {
             throw new McpToolException("The name does not match vehicle {$id}. Check vehicles_list and try again.");
         }
+
+        return $vehicle;
     }
 
     /** Exact, case-sensitive match against the statuses the admin offers */

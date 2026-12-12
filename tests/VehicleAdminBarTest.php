@@ -33,6 +33,7 @@ final class VehicleAdminBarTest extends TestCase
     public function test_a_vehicle_links_to_its_edit_form(): void
     {
         $links = VehicleAdminBar::links(['context' => 'vehicle:12']);
+        $this->assertNotNull($links);
 
         $this->assertSame('vehicles/edit/?id=12', $links[0]['path']);
         $this->assertSame('bx-car', $links[0]['icon']);
@@ -42,6 +43,7 @@ final class VehicleAdminBarTest extends TestCase
     public function test_the_listing_links_to_the_vehicles_list(): void
     {
         $links = VehicleAdminBar::links(['context' => 'vehicles-index:all']);
+        $this->assertNotNull($links);
 
         $this->assertSame('vehicles/', $links[0]['path']);
         $this->assertSame('bx-car', $links[0]['icon']);

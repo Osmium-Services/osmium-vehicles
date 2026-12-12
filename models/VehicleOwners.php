@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Osmium\Services\Vehicles\Models;
 
+use Osmium\Core\Library\OsmiumPDO;
+
 /**
  * Answers core's `pages.owners` hook so the admin Pages list can mark the vehicles' pages "Managed by Vehicles",
  * link them to the vehicle editor and keep them from being deleted there.
@@ -16,7 +18,7 @@ class VehicleOwners
      */
     public static function pages(array $payload): array
     {
-        return self::owned($payload['osmium']->dataSource);
+        return self::owned(self::database($payload['osmium']));
     }
 
     /**
@@ -47,5 +49,15 @@ class VehicleOwners
         if ($indexPageId !== null) $owned[$indexPageId] = ['label' => 'Vehicles', 'editUrl' => 'vehicles/'];
 
         return $owned;
+    }
+
+    /** @param \Osmium\Core\Osmium $osmium */
+    private static function database(object $osmium): OsmiumPDO
+    {
+        $database = $osmium->dataSource;
+        $isMissing = $database === null;
+        if ($isMissing) throw new \LogicException('The database is not connected');
+
+        return $database;
     }
 }
