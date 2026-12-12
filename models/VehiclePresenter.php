@@ -17,7 +17,12 @@ class VehiclePresenter
     public const FOR_SALE = 'For Sale';
     public const STATUSES = ['For Sale', 'Reserved', 'Sold'];
 
-    /** A row from a list query */
+    /**
+     * A row from a list query
+     *
+     * @param array<string, mixed> $row
+     * @return array<string, mixed>
+     */
     public static function card(array $row): array
     {
         $isForSale = ($row['status'] ?? null) === self::FOR_SALE && ($row['price'] ?? null) !== null;
@@ -31,7 +36,13 @@ class VehiclePresenter
         ]);
     }
 
-    /** A full row plus its photos (rows from VehicleImage::listFor) */
+    /**
+     * A full row plus its photos (rows from VehicleImage::listFor)
+     *
+     * @param list<array<string, mixed>> $images
+     * @param array<string, mixed> $row
+     * @return array<string, mixed>
+     */
     public static function detail(array $row, array $images): array
     {
         $card = self::card($row);
@@ -42,6 +53,9 @@ class VehiclePresenter
         return $card;
     }
 
+    /**
+     * @param array<string, mixed> $row
+     */
     public static function displayName(array $row): string
     {
         $name = \trim(($row['make'] ?? '') . ' ' . ($row['model'] ?? ''));
@@ -50,7 +64,10 @@ class VehiclePresenter
         return $year ? "{$name} ({$year})" : $name;
     }
 
-    /** @return array<int, array{label: string, value: string}> */
+    /**
+     * @param array<string, mixed> $row
+     * @return array<int, array{label: string, value: string}>
+     */
     public static function specs(array $row): array
     {
         $specs = [];

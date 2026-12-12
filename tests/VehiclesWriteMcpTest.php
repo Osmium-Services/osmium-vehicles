@@ -19,6 +19,9 @@ require_once __DIR__ . '/../models/VehiclesWriteMcp.php';
  */
 final class VehiclesWriteMcpTest extends TestCase
 {
+    /**
+     * @return array<string, mixed>
+     */
     private function byName(): array
     {
         $tools = [];

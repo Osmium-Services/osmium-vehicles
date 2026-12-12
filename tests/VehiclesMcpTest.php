@@ -16,6 +16,10 @@ final class VehiclesMcpTest extends TestCase
 {
     private const NOW = 1_800_000_000;
 
+    /**
+     * @param array<string, mixed> $overrides
+     * @return array<string, mixed>
+     */
     private function row(array $overrides = []): array
     {
         return $overrides + [
@@ -30,6 +34,11 @@ final class VehiclesMcpTest extends TestCase
         return \date('Y-m-d H:i:s', self::NOW - $days * 86400 - 60);
     }
 
+    /**
+     * @param list<int> $missing
+     * @param list<array<string, mixed>> $rows
+     * @return array<string, mixed>
+     */
     private function problems(array $rows, array $missing = []): array
     {
         return VehiclesMcp::shape($rows, $missing, self::NOW)['published_problems'];

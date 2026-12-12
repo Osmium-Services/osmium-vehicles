@@ -28,6 +28,9 @@ class VehicleImage extends Model
         return $this->database->resultset();
     }
 
+    /**
+     * @return array<string, mixed>|null
+     */
     public function getById(int $id): ?array
     {
         $this->database->query($this->loadSqlFile('image-get.sql'));

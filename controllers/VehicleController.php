@@ -78,6 +78,9 @@ class VehicleController extends AdminController
         return (int) ($_SESSION['vehicle_edit_id'] ?? 0);
     }
 
+    /**
+     * @param array<string, mixed>|null $row
+     */
     private function prepareFormData(Vehicle $model, int $id, ?array $row): void
     {
         $prefix = VehicleSettings::get()['listingSlug'] . '/';
@@ -111,7 +114,11 @@ class VehicleController extends AdminController
         $this->data['admin']['showSavedMessage'] = $this->consumeSavedFlag();
     }
 
-    /** @return list<array<string, mixed>> rows for the Photos list; the first photo is the cover */
+    /**
+     * @param list<array<string, mixed>> $images
+     * @param array<string, mixed> $vehicle
+     * @return list<array<string, mixed>> rows for the Photos list; the first photo is the cover
+     */
     private function photoRows(array $images, array $vehicle): array
     {
         $alt = VehiclePresenter::displayName($vehicle);
@@ -137,7 +144,7 @@ class VehicleController extends AdminController
         return $wasSaved;
     }
 
-    public function action()
+    public function action(): void
     {
         \header('Content-Type: application/json');
 
@@ -176,6 +183,10 @@ class VehicleController extends AdminController
     // Action helpers
     // =========================================================================
 
+    /**
+     * @param array<string, mixed> $input
+     * @return array<string, mixed>
+     */
     private function save(int $id, array $input): array
     {
         $fields = $this->fields($input);
@@ -221,6 +232,7 @@ class VehicleController extends AdminController
      * The form input as the columns it fills. Blank numbers become null, the description is cleaned of anything
      * outside the editor's allow-list, and the lists are stored as JSON.
      *
+     * @param array<string, mixed> $input
      * @return array<string, mixed>
      */
     private function fields(array $input): array
@@ -288,6 +300,8 @@ class VehicleController extends AdminController
     /**
      * Soft delete: the page goes to the Pages bin and the vehicle row stays, so a restore brings it all back.
      * An optional redirect sends the old address to another page of the site until the vehicle is restored
+     *
+     * @return array<string, mixed>
      */
     private function deleteVehicle(int $id, string $redirectTarget): array
     {
@@ -296,6 +310,9 @@ class VehicleController extends AdminController
         return ['success' => true];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function restoreVehicle(int $id): array
     {
         $this->bin()->restore($id);
@@ -306,6 +323,8 @@ class VehicleController extends AdminController
     /**
      * Admins only, and only from the bin. The page goes for good too: a restored page would be an empty 404,
      * and a soft-deleted row would keep the address from being reused
+     *
+     * @return array<string, mixed>
      */
     private function permanentlyDeleteVehicle(int $id): array
     {
@@ -329,6 +348,10 @@ class VehicleController extends AdminController
         return ['success' => true];
     }
 
+    /**
+     * @param array<string, mixed> $file
+     * @return array<string, mixed>
+     */
     private function uploadImage(int $vehicleId, array $file): array
     {
         if (!(new Vehicle($this->osmium->dataSource))->getById($vehicleId)) throw new \InvalidArgumentException('Save the vehicle before adding photos');
@@ -340,7 +363,11 @@ class VehicleController extends AdminController
         return ['success' => true, 'image' => ['id' => $imageId, 'path' => $path]];
     }
 
-    /** $id is the photo's id; its vehicle comes from the photo */
+    /**
+     * $id is the photo's id; its vehicle comes from the photo
+     *
+     * @return array<string, mixed>
+     */
     private function deletePhoto(int $id): array
     {
         $images = new VehicleImage($this->osmium->dataSource);
@@ -353,7 +380,11 @@ class VehicleController extends AdminController
         return ['success' => true];
     }
 
-    /** $id is the photo's id; the turned photo gets a new file name and path */
+    /**
+     * $id is the photo's id; the turned photo gets a new file name and path
+     *
+     * @return array<string, mixed>
+     */
     private function rotatePhoto(int $id, int $degrees): array
     {
         $images = new VehicleImage($this->osmium->dataSource);
@@ -365,6 +396,10 @@ class VehicleController extends AdminController
         return ['success' => true, 'id' => $id];
     }
 
+    /**
+     * @param list<mixed> $order
+     * @return array<string, mixed>
+     */
     private function reorderImages(int $vehicleId, array $order): array
     {
         (new VehicleImage($this->osmium->dataSource))->reorder($vehicleId, \array_map('intval', $order));
@@ -372,6 +407,9 @@ class VehicleController extends AdminController
         return ['success' => true];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function movePhoto(int $id, int $afterId, int $beforeId): array
     {
         $images = new VehicleImage($this->osmium->dataSource);
@@ -385,6 +423,9 @@ class VehicleController extends AdminController
         return ['success' => true];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function moveVehicle(int $id, int $afterId, int $beforeId): array
     {
         $model = new Vehicle($this->osmium->dataSource);
@@ -452,6 +493,10 @@ class VehicleController extends AdminController
         return new VehicleBin(new Vehicle($this->osmium->dataSource), $this->pages(), $this->logChange(...));
     }
 
+    /**
+     * @param array<string, mixed> $row
+     * @return array<string, mixed>
+     */
     private function formatVehicle(array $row): array
     {
         $trailingSlash = $this->osmium->config->site->urlTrailingSlash ?? false;
@@ -475,6 +520,10 @@ class VehicleController extends AdminController
         ];
     }
 
+    /**
+     * @param array<string, mixed> $row
+     * @return array<string, mixed>
+     */
     private function formatRecent(array $row): array
     {
         $changed = \max($row['updated_at'] ?? '', $row['deleted_at'] ?? '', $row['created_at']);

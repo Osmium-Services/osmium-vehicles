@@ -16,53 +16,87 @@ class Vehicle extends Model
         parent::__construct(database: $database, tableName: 'vehicles');
     }
 
-    /** The published vehicle behind a pages row, or null when the page is not a vehicle (or is hidden) */
+    /**
+     * The published vehicle behind a pages row, or null when the page is not a vehicle (or is hidden)
+     *
+     * @return array<string, mixed>|null
+     */
     public function findPublishedByPageId(int $pageId): ?array
     {
         return $this->one('vehicle-get-published-by-page.sql', [':page_id' => $pageId]);
     }
 
-    /** The vehicle behind a pages row whatever its state, for an admin's preview */
+    /**
+     * The vehicle behind a pages row whatever its state, for an admin's preview
+     *
+     * @return array<string, mixed>|null
+     */
     public function findByPageId(int $pageId): ?array
     {
         return $this->one('vehicle-get-by-page.sql', [':page_id' => $pageId]);
     }
 
+    /**
+     * @return array<string, mixed>|null
+     */
     public function getById(int $id): ?array
     {
         return $this->one('vehicle-get.sql', [':id' => $id]);
     }
 
-    /** A vehicle whose page is in the bin, or null when it is not there or is not deleted */
+    /**
+     * A vehicle whose page is in the bin, or null when it is not there or is not deleted
+     *
+     * @return array<string, mixed>|null
+     */
     public function getDeletedById(int $id): ?array
     {
         return $this->one('vehicle-get-deleted.sql', [':id' => $id]);
     }
 
+    /**
+     * @return list<array<string, mixed>>
+     */
     public function listAll(): array
     {
         return $this->many('vehicle-list.sql');
     }
 
-    /** Distinct makes already entered, for the edit form's suggestions */
+    /**
+     * Distinct makes already entered, for the edit form's suggestions
+     *
+     * @return list<string>
+     */
     public function makes(): array
     {
         return \array_column($this->many('vehicle-list-makes.sql'), 'make');
     }
 
-    /** Distinct models already entered, for the edit form's suggestions */
+    /**
+     * Distinct models already entered, for the edit form's suggestions
+     *
+     * @return list<string>
+     */
     public function models(): array
     {
         return \array_column($this->many('vehicle-list-models.sql'), 'model');
     }
 
-    /** Created or changed in the last 24 hours, newest change first, capped at 10 */
+    /**
+     * Created or changed in the last 24 hours, newest change first, capped at 10
+     *
+     * @return list<array<string, mixed>>
+     */
     public function listRecent(): array
     {
         return $this->many('vehicle-list-recent.sql');
     }
 
-    /** Every vehicle whose page is in the bin, most recently deleted first */
+    /**
+     * Every vehicle whose page is in the bin, most recently deleted first
+     *
+     * @return list<array<string, mixed>>
+     */
     public function listDeleted(): array
     {
         return $this->many('vehicle-list-deleted.sql');
@@ -71,6 +105,8 @@ class Vehicle extends Model
     /**
      * Published vehicles in the order set in admin, each decorated by VehiclePresenter (display name, first image, price
      * text, address). For the listing page.
+     *
+     * @return list<array<string, mixed>>
      */
     public function published(int $limit): array
     {
@@ -79,7 +115,11 @@ class Vehicle extends Model
         return \array_map(VehiclePresenter::card(...), $rows);
     }
 
-    /** The newest published vehicles whatever the admin order, for a theme's "latest vehicles" */
+    /**
+     * The newest published vehicles whatever the admin order, for a theme's "latest vehicles"
+     *
+     * @return list<array<string, mixed>>
+     */
     public function latest(int $count): array
     {
         $rows = $this->many('vehicle-list-latest.sql', [':limit' => $count], \PDO::PARAM_INT);
@@ -99,6 +139,9 @@ class Vehicle extends Model
         return (int) $this->database->lastInsertId();
     }
 
+    /**
+     * @param array<string, mixed> $fields
+     */
     public function update(int $id, array $fields): void
     {
         $this->database->query($this->loadSqlFile('vehicle-update.sql'));
@@ -124,7 +167,11 @@ class Vehicle extends Model
         $this->run('vehicle-delete.sql', [':id' => $id]);
     }
 
-    /** Every pages row a vehicle sits behind (binned too), as vehicle id and page id, for the admin Pages list */
+    /**
+     * Every pages row a vehicle sits behind (binned too), as vehicle id and page id, for the admin Pages list
+     *
+     * @return list<array<string, mixed>>
+     */
     public function ownedPages(): array
     {
         return $this->many('vehicle-owned-pages.sql');
@@ -145,19 +192,31 @@ class Vehicle extends Model
         return $row === null ? null : (int) $row['id'];
     }
 
-    /** Every live vehicle with the figures the MCP stock-health tool needs (no registration, description text or specs) */
+    /**
+     * Every live vehicle with the figures the MCP stock-health tool needs (no registration, description text or specs)
+     *
+     * @return list<array<string, mixed>>
+     */
     public function attentionRows(): array
     {
         return $this->many('vehicle-attention.sql');
     }
 
-    /** Vehicle id and stored photo path for each photo of a published live vehicle */
+    /**
+     * Vehicle id and stored photo path for each photo of a published live vehicle
+     *
+     * @return list<array<string, mixed>>
+     */
     public function publishedImagePaths(): array
     {
         return $this->many('vehicle-image-paths.sql');
     }
 
-    /** Live vehicles (page not in the bin), newest first, for the MCP list: no registration, description text or specs */
+    /**
+     * Live vehicles (page not in the bin), newest first, for the MCP list: no registration, description text or specs
+     *
+     * @return list<array<string, mixed>>
+     */
     public function listLive(int $limit): array
     {
         return $this->many('vehicle-list-live.sql', [':limit' => $limit], \PDO::PARAM_INT);
@@ -169,12 +228,19 @@ class Vehicle extends Model
         $this->run('vehicle-status-set.sql', [':id' => $id, ':status' => $status]);
     }
 
-    /** Pages the delete dialog can redirect to: id, url and title of each */
+    /**
+     * Pages the delete dialog can redirect to: id, url and title of each
+     *
+     * @return list<array<string, mixed>>
+     */
     public function linkTargets(): array
     {
         return $this->many('vehicle-link-targets.sql');
     }
 
+    /**
+     * @param array<string, mixed> $fields
+     */
     private function bindFields(array $fields): void
     {
         foreach (['status', 'make', 'model', 'year', 'registration', 'mileage', 'price', 'engine', 'transmission', 'fuel', 'description', 'features', 'specs'] as $key) {
@@ -183,6 +249,10 @@ class Vehicle extends Model
         $this->database->bind(param: ':is_published', value: !empty($fields['is_published']) ? 1 : 0);
     }
 
+    /**
+     * @param array<string, mixed> $params
+     * @return array<string, mixed>|null
+     */
     private function one(string $file, array $params): ?array
     {
         $this->database->query($this->loadSqlFile($file));
@@ -192,6 +262,10 @@ class Vehicle extends Model
         return $row === false ? null : $row;
     }
 
+    /**
+     * @param array<string, mixed> $params
+     * @return list<array<string, mixed>>
+     */
     private function many(string $file, array $params = [], ?int $type = null): array
     {
         $this->database->query($this->loadSqlFile($file));
@@ -202,6 +276,9 @@ class Vehicle extends Model
         return $this->database->resultset();
     }
 
+    /**
+     * @param array<string, mixed> $params
+     */
     private function run(string $file, array $params): void
     {
         $this->database->query($this->loadSqlFile($file));

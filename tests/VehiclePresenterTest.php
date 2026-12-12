@@ -18,6 +18,10 @@ require_once __DIR__ . '/../models/VehicleFiles.php';
  */
 final class VehiclePresenterTest extends TestCase
 {
+    /**
+     * @param array<string, mixed> $overrides
+     * @return array<string, mixed>
+     */
     private function row(array $overrides = []): array
     {
         return $overrides + [

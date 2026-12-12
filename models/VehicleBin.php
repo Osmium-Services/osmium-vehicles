@@ -19,7 +19,11 @@ class VehicleBin
         private \Closure $log,
     ) {}
 
-    /** An optional redirect sends the old address to another page of the site until the vehicle is restored */
+    /**
+     * An optional redirect sends the old address to another page of the site until the vehicle is restored
+     *
+     * @return array<string, mixed>
+     */
     public function delete(int $id, string $redirectTarget = ''): array
     {
         $vehicle = $this->vehicles->getById($id);
@@ -36,6 +40,9 @@ class VehicleBin
         return $vehicle;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function restore(int $id): array
     {
         $vehicle = $this->vehicles->getDeletedById($id);

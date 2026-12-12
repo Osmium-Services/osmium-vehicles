@@ -22,6 +22,8 @@ class VehicleClaim
 
     /**
      * @param array{pageId: int, slug: string, osmium: object, data?: array} $payload
+     * @param array<string, mixed> $payload
+     * @return array<string, mixed>|null
      */
     public static function page(array $payload): ?array
     {
@@ -54,6 +56,9 @@ class VehicleClaim
         return $isSignedIn && !$isLocked;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private static function index(Vehicle $vehicles): array
     {
         $all = $vehicles->published(limit: self::INDEX_LIMIT);
@@ -64,6 +69,11 @@ class VehicleClaim
         ];
     }
 
+    /**
+     * @param array<string, mixed> $payload
+     * @param array<string, mixed> $row
+     * @return array<string, mixed>
+     */
     private static function vehicle(array $row, array $payload, bool $isPreview): array
     {
         $images = (new VehicleImage($payload['osmium']->dataSource))->listFor((int) $row['id']);

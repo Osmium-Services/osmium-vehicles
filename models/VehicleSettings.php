@@ -12,8 +12,12 @@ class VehicleSettings
 {
     public const CONFIG_PATH = 'app/config/services/osmium-vehicles.json.php';
 
+    /** @var array<string, mixed>|null */
     private static ?array $settings = null;
 
+    /**
+     * @return array<string, mixed>
+     */
     public static function get(): array
     {
         if (self::$settings !== null) return self::$settings;
@@ -60,6 +64,9 @@ class VehicleSettings
         return \trim($slug, '-');
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private static function defaults(): array
     {
         return ['listingSlug' => 'vehicles', 'listingTitle' => 'Vehicles'];
