@@ -11,7 +11,7 @@ namespace Osmium\Services\Vehicles\Models;
 class VehicleOwners
 {
     /**
-     * @param array{osmium: object} $payload
+     * @param array{osmium: \Osmium\Core\Osmium} $payload
      * @return array<int, array{label: string, editUrl: string}> keyed by page id
      */
     public static function pages(array $payload): array
@@ -22,7 +22,7 @@ class VehicleOwners
     /**
      * The vehicles' pages and listing page, for the `sitemap.groups` hook: one child sitemap of its own.
      *
-     * @param array{dataSource: object} $payload
+     * @param array{dataSource: \Osmium\Core\Library\OsmiumPDO} $payload
      * @return array{key: string, label: string, pageIds: array<int, int>}
      */
     public static function sitemapGroups(array $payload): array
@@ -30,7 +30,10 @@ class VehicleOwners
         return ['key' => 'vehicles', 'label' => 'Vehicles', 'pageIds' => \array_keys(self::owned($payload['dataSource']))];
     }
 
-    /** @return array<int, array{label: string, editUrl: string}> keyed by page id */
+    /**
+     * @param \Osmium\Core\Library\OsmiumPDO $dataSource
+     * @return array<int, array{label: string, editUrl: string}> keyed by page id
+     */
     private static function owned(object $dataSource): array
     {
         $vehicles = new Vehicle($dataSource);

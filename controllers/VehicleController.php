@@ -115,7 +115,7 @@ class VehicleController extends AdminController
     }
 
     /**
-     * @param list<array<string, mixed>> $images
+     * @param array<int, array<string, mixed>> $images
      * @param array<string, mixed> $vehicle
      * @return list<array<string, mixed>> rows for the Photos list; the first photo is the cover
      */
@@ -397,7 +397,7 @@ class VehicleController extends AdminController
     }
 
     /**
-     * @param list<mixed> $order
+     * @param array<mixed> $order
      * @return array<string, mixed>
      */
     private function reorderImages(int $vehicleId, array $order): array
@@ -528,7 +528,7 @@ class VehicleController extends AdminController
     {
         $changed = \max($row['updated_at'] ?? '', $row['deleted_at'] ?? '', $row['created_at']);
 
-        return $this->formatVehicle($row) + ['updated_label' => \date('j M Y, g:ia', \strtotime((string) $changed))];
+        return $this->formatVehicle($row) + ['updated_label' => \date('j M Y, g:ia', (\strtotime((string) $changed) ?: 0))];
     }
 
     private function logChange(string $action, int $id, string $name): void

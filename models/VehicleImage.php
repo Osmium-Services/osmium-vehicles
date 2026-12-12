@@ -25,7 +25,10 @@ class VehicleImage extends Model
         $this->database->query($this->loadSqlFile('image-list.sql'));
         $this->database->bind(param: ':vehicle_id', value: $vehicleId);
 
-        return $this->database->resultset();
+        /** @var array<int, array{id: int|string, vehicle_id: int|string, path: string, position: int|string}> $images */
+        $images = $this->database->resultset();
+
+        return $images;
     }
 
     /**

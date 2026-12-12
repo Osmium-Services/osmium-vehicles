@@ -105,6 +105,7 @@ final class VehiclesWriteMcpTest extends TestCase
         $this->assertFalse($result['more']);
         $this->assertSame(['id' => 3, 'name' => 'Fiat Roller Team', 'year' => 2014, 'status' => 'Sold', 'published' => true, 'url' => 'stock/fiat'], $result['vehicles'][0]);
         $json = \json_encode($result);
+        $this->assertIsString($json);
         foreach (['AB12CDE', 'secret', 'registration', 'description', 'features', 'specs'] as $leak) {
             $this->assertStringNotContainsString($leak, $json);
         }

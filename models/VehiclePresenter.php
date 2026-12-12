@@ -39,7 +39,7 @@ class VehiclePresenter
     /**
      * A full row plus its photos (rows from VehicleImage::listFor)
      *
-     * @param list<array<string, mixed>> $images
+     * @param array<int, array<string, mixed>> $images
      * @param array<string, mixed> $row
      * @return array<string, mixed>
      */
